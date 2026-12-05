@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Rentabilidade - Corridas 99</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Monitor de Rentabilidade — Corridas 99</h1>
+      <p>Planejamento de bruto, comparativo de pacotes 99 e norte de R$/km e tempo total para aceitar corridas.</p>
+    </header>
+
+    <!-- Resumo de Indicadores (KPIs) -->
+    <section class="cards">
+      <div class="card">
+        <span>Lucro Líquido Total</span>
+        <strong id="kpi-lucro">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <span>Média Lucro / Km</span>
+        <strong id="kpi-km">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <span>Média Ganho / Hora</span>
+        <strong id="kpi-hora">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <span>Km Totais Rodados</span>
+        <strong id="kpi-distancia">0,0 km</strong>
+      </div>
+    </section>
+
+    <!-- Passo 1: Configurações Iniciais do Motorista e Veículo -->
+    <section class="panel">
+      <div class="toolbar">
+        <h2>1. Dados Iniciais & Escolha do Pacote 99</h2>
+        <button type="button" id="btn-salvar-config" class="btn-secondary">Calcular / Salvar Dados</button>
+      </div>
+
+      <form id="form-config">
+        <label>
+          Meta Líquida do Dia (R$)
+          <input type="number" id="cfg-meta-valor" step="1" min="1" required />
+        </label>
+        <label>
+          Horas Pretendidas / Dia
+          <input type="number" id="cfg-meta-horas" step="0.5" min="0.5" max="24" required />
+        </label>
+        <label>
+          Consumo do Carro (km/L)
+          <input type="number" id="cfg-consumo" step="0.1" min="1" required />
+        </label>
+        <label>
+          Preço Combustível (R$/L)
+          <input type="number" id="cfg-preco-comb" step="0.01" min="0.1" required />
+        </label>
+        <label>
+          Pacote 99 Escolhido
+          <select id="cfg-pacote-escolhido">
+            <option value="DIA_1">Pacote 1 dia ilimitado (R$ 49,99)</option>
+            <option value="DIA_3">Pacote 3 dias ilimitado (R$ 135,99)</option>
+            <option value="GANHO_150">Pacote ganhos R$ 150 (R$ 28,99)</option>
+            <option value="GANHO_600">Pacote ganhos R$ 600 (R$ 93,99)</option>
+          </select>
+        </label>
+        <label>
+          Abastecimento Padrão / Dia R$ *
+          <input type="number" id="cfg-abastecimento-padrao" step="0.01" min="0" placeholder="Ex: 100" />
+        </label>
+        <label>
+          Limite de Km / Dia *
+          <input type="number" id="cfg-limite-km" step="1" min="1" placeholder="Ex: 150" />
+        </label>
+        <label>
+          Hora Média na Cidade R$/h *
+          <input type="number" id="cfg-hora-cidade" step="1" min="5" placeholder="Ex: 50" />
+        </label>
+      </form>
+      <p class="helper-text">
+        <strong>*</strong> Campos com asterisco são opcionais — se você não quiser ou não souber preencher, deixe em branco.
+      </p>
+      <p id="msg-config" class="helper-text"></p>
+    </section>
+
+    <!-- Passo 2: Resultado Calculado + Comparativo de Pacotes -->
+    <section class="panel">
+      <h2>2. Planejamento Calculado & Pacote 99</h2>
+      <div class="insight-grid">
+        <div id="box-meta" class="insight-box"></div>
+        <div id="box-pacote" class="insight-box highlight"></div>
+      </div>
+    </section>
+
+    <!-- Passo 3: Norte para Aceitar Corridas -->
+    <section class="panel">
+      <h2>3. Norte para Aceitar Corridas</h2>
+      <div id="box-conclusao" class="insight-box"></div>
+    </section>
+
+    <!-- Passo 4: Lançamento de Turno Realizado -->
+    <section class="panel">
+      <h2>4. Registrar Turno Realizado (Entrada Bruta)</h2>
+      <form id="form-turno">
+        <label>
+          Data
+          <input type="date" id="data" required />
+        </label>
+        <label>
+          Hora Início
+          <select id="hora-inicio" required></select>
+        </label>
+        <label>
+          Hora Término
+          <select id="hora-fim" required></select>
+        </label>
+        <label>
+          Km Rodados
+          <input type="number" id="km" step="0.1" min="0.1" placeholder="Ex: 135" required />
+        </label>
+        <label>
+          Faturamento Bruto (R$)
+          <input type="number" id="faturamento" step="0.01" min="0" placeholder="Ex: 400.00" required />
+        </label>
+        <label>
+          Combustível do Turno R$ *
+          <input type="number" id="combustivel-turno" step="0.01" min="0" placeholder="Usa padrão ou km" />
+        </label>
+      </form>
+      <div class="form-actions">
+        <button type="submit" form="form-turno" class="btn-primary">Adicionar Turno</button>
+        <span class="helper-text">As horas são calculadas automaticamente entre <strong>Hora Início</strong> e <strong>Hora Término</strong>. <strong>*</strong> Combustível do turno é opcional.</span>
+      </div>
+      <p id="msg-turno" class="helper-text"></p>
+    </section>
+
+    <!-- Tabela de Histórico -->
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Histórico de Turnos</h2>
+        <div>
+          <button type="button" id="btn-exportar" class="btn-secondary">Exportar JSON</button>
+          <button type="button" id="btn-importar" class="btn-secondary">Importar JSON</button>
+          <input type="file" id="input-importar-json" accept=".json,application/json" style="display: none;" />
+          <button type="button" id="btn-exemplo" class="btn-secondary">Carregar Dados de Exemplo</button>
+          <button type="button" id="btn-limpar" class="btn-secondary">Limpar Tudo</button>
+        </div>
+      </div>
+      <p id="msg-backup" class="helper-text" style="margin-bottom: 12px;"></p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Horário</th>
+              <th>Km</th>
+              <th>Horas</th>
+              <th>Bruto</th>
+              <th>Combustível</th>
+              <th>Pacote Aplicado</th>
+              <th>Lucro Líquido</th>
+              <th>Lucro / Km</th>
+              <th>Ganho / Hora</th>
+              <th>Meta</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
